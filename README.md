@@ -1,5 +1,10 @@
 # Raspberry Pi Pico 4x4 QMK Keypad
 
+<p>
+  <img src="assets/images/main_front.png" width="400" alt="Front view" />
+  <img src="assets/images/side.png" width="400" alt="Side view" />
+</p>
+
 QMK firmware for a hand-wired 16-key matrix on a Raspberry Pi Pico.
 
 All layer tables below are shown as viewed on the physical pad (top row
