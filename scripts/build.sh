@@ -59,6 +59,8 @@ if [[ ! -x "$VENV/bin/qmk" || ! -d "$QMK_HOME/.git" ]]; then
     "$ROOT/scripts/setup_qmk.sh"
 fi
 
+"$ROOT/scripts/patch_qmk.sh"
+
 if [[ ! -d "$SOURCE" ]]; then
     echo "error: tracked keyboard source is missing: $SOURCE" >&2
     exit 1

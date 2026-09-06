@@ -109,16 +109,15 @@ Run the complete workflow with:
 make all
 ```
 
-The default firmware is intentionally a separate non-VIA build. To build the
-VIA-enabled variant instead, select its keymap:
+Both firmware variants include the built-in Pico configurator. To build the
+VIA keymap variant instead, select its keymap:
 
 ```bash
 make build KEYMAP=via
 make flash KEYMAP=via
 ```
 
-This creates `.artifacts/pico_4x4_via.uf2`. Flash that file before opening
-`usevia.app`.
+This creates `.artifacts/pico_4x4_via.uf2`.
 
 Other useful targets are `make help`, `make test`, `make lint`, `make doctor`, and `make clean`. `make lint` checks the base QMK keyboard metadata; the VIA variant is checked by the project tests and compiled with `make build KEYMAP=via`.
 
@@ -127,6 +126,20 @@ The first command creates `.venv`, installs the QMK CLI into it, and clones the 
 ```text
 .artifacts/pico_4x4_default.uf2
 ```
+
+## Built-in Pico configurator
+
+After flashing either firmware variant, the Pico exposes a small read-only
+USB drive containing `CONFIG.HTM`. Open that file in Chrome, Chromium, or Edge,
+press `Connect`, and edit any of the seven persistent layers. `Save to Pico`
+writes the complete keymap to the Pico's flash; no hosted VIA page or Raspberry
+Pi is required. The page uses WebHID, so authorize the keyboard when the
+browser asks.
+
+The drive is intentionally read-only. It only provides the embedded page; the
+actual mappings are stored through QMK's dynamic-keymap storage and survive
+reboots and unplugging. The normal `usevia.app` workflow remains available for
+the VIA definition if preferred.
 
 ## VIA configuration
 

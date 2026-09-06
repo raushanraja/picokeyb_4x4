@@ -1,0 +1,220 @@
+diff --git a/tmk_core/protocol/chibios/chibios.c b/tmk_core/protocol/chibios/chibios.c
+index b8cded99fc..714e3fda12 100644
+--- a/tmk_core/protocol/chibios/chibios.c
++++ b/tmk_core/protocol/chibios/chibios.c
+@@ -81,6 +81,10 @@ host_driver_t chibios_driver = {
+ void virtser_task(void);
+ #endif
+ 
++#ifdef PICO_CONFIG_ENABLE
++#    include "pico_config_msc.h"
++#endif
++
+ /* TESTING
+  * Amber LED blinker thread, times are in milliseconds.
+  */
+@@ -205,6 +209,9 @@ void protocol_pre_task(void) {
+ void protocol_post_task(void) {
+ #ifdef VIRTSER_ENABLE
+     virtser_task();
++#endif
++#ifdef PICO_CONFIG_ENABLE
++    pico_config_msc_task();
+ #endif
+     usb_idle_task();
+ }
+diff --git a/tmk_core/protocol/chibios/usb_endpoints.c b/tmk_core/protocol/chibios/usb_endpoints.c
+index 00536845b2..64dff77f9f 100644
+--- a/tmk_core/protocol/chibios/usb_endpoints.c
++++ b/tmk_core/protocol/chibios/usb_endpoints.c
+@@ -9,6 +9,10 @@
+ #include "usb_endpoints.h"
+ #include "report.h"
+ 
++#ifdef PICO_CONFIG_ENABLE
++#    include "pico_config_msc.h"
++#endif
++
+ usb_endpoint_in_t usb_endpoints_in[USB_ENDPOINT_IN_COUNT] = {
+ // clang-format off
+ #if defined(SHARED_EP_ENABLE)
+@@ -96,6 +100,14 @@ usb_endpoint_in_t usb_endpoints_in[USB_ENDPOINT_IN_COUNT] = {
+ #    endif
+     [USB_ENDPOINT_IN_CDC_SIGNALING] = QMK_USB_ENDPOINT_IN(USB_EP_MODE_TYPE_INTR, CDC_NOTIFICATION_EPSIZE, CDC_NOTIFICATION_EPNUM, CDC_SIGNALING_DUMMY_CAPACITY, NULL, NULL),
+ #endif
++
++#ifdef PICO_CONFIG_ENABLE
++#    if defined(USB_ENDPOINTS_ARE_REORDERABLE)
++    [USB_ENDPOINT_IN_PICO_CONFIG_MSC] = QMK_USB_ENDPOINT_IN_SHARED(USB_EP_MODE_TYPE_BULK, PICO_CONFIG_MSC_EPSIZE, PICO_CONFIG_MSC_IN_EPNUM, PICO_CONFIG_MSC_IN_CAPACITY, pico_config_msc_usb_requests_cb, NULL),
++#    else
++    [USB_ENDPOINT_IN_PICO_CONFIG_MSC] = QMK_USB_ENDPOINT_IN(USB_EP_MODE_TYPE_BULK, PICO_CONFIG_MSC_EPSIZE, PICO_CONFIG_MSC_IN_EPNUM, PICO_CONFIG_MSC_IN_CAPACITY, pico_config_msc_usb_requests_cb, NULL),
++#    endif
++#endif
+ };
+  
+  
+ usb_endpoint_in_lut_t usb_endpoint_interface_lut[TOTAL_INTERFACES] = {
+@@ -135,6 +147,10 @@ usb_endpoint_in_lut_t usb_endpoint_interface_lut[TOTAL_INTERFACES] = {
+ #if defined(DIGITIZER_ENABLE) && !defined(DIGITIZER_SHARED_EP)
+     [DIGITIZER_INTERFACE] = USB_ENDPOINT_IN_DIGITIZER,
+ #endif
++
++#ifdef PICO_CONFIG_ENABLE
++    [PICO_CONFIG_INTERFACE] = USB_ENDPOINT_IN_PICO_CONFIG_MSC,
++#endif
+ };
+ 
+ usb_endpoint_out_t usb_endpoints_out[USB_ENDPOINT_OUT_COUNT] = {
+@@ -149,4 +165,8 @@ usb_endpoint_out_t usb_endpoints_out[USB_ENDPOINT_OUT_COUNT] = {
+ #if defined(VIRTSER_ENABLE)
+     [USB_ENDPOINT_OUT_CDC_DATA] = QMK_USB_ENDPOINT_OUT(USB_EP_MODE_TYPE_BULK, CDC_EPSIZE, CDC_OUT_EPNUM, CDC_OUT_CAPACITY),
+ #endif
++
++#ifdef PICO_CONFIG_ENABLE
++    [USB_ENDPOINT_OUT_PICO_CONFIG_MSC] = QMK_USB_ENDPOINT_OUT(USB_EP_MODE_TYPE_BULK, PICO_CONFIG_MSC_EPSIZE, PICO_CONFIG_MSC_OUT_EPNUM, PICO_CONFIG_MSC_OUT_CAPACITY),
++#endif
+ };
+diff --git a/tmk_core/protocol/chibios/usb_endpoints.h b/tmk_core/protocol/chibios/usb_endpoints.h
+index 9fad83726e..a8af82ef09 100644
+--- a/tmk_core/protocol/chibios/usb_endpoints.h
++++ b/tmk_core/protocol/chibios/usb_endpoints.h
+@@ -43,6 +43,14 @@
+ #    define RAW_OUT_CAPACITY USB_DEFAULT_BUFFER_CAPACITY
+ #endif
+ 
++#if !defined(PICO_CONFIG_MSC_IN_CAPACITY)
++#    define PICO_CONFIG_MSC_IN_CAPACITY USB_DEFAULT_BUFFER_CAPACITY
++#endif
++
++#if !defined(PICO_CONFIG_MSC_OUT_CAPACITY)
++#    define PICO_CONFIG_MSC_OUT_CAPACITY USB_DEFAULT_BUFFER_CAPACITY
++#endif
++
+ #if !defined(MIDI_STREAM_IN_CAPACITY)
+ #    define MIDI_STREAM_IN_CAPACITY USB_DEFAULT_BUFFER_CAPACITY
+ #endif
+@@ -98,6 +106,10 @@ typedef enum {
+     USB_ENDPOINT_IN_CDC_DATA,
+     USB_ENDPOINT_IN_CDC_SIGNALING,
+ #endif
++
++#ifdef PICO_CONFIG_ENABLE
++    USB_ENDPOINT_IN_PICO_CONFIG_MSC,
++#endif
+     USB_ENDPOINT_IN_COUNT,
+ /* All non shared endpoints have to be consequtive numbers starting from 0, so
+  * that they can be used as array indices. The shared endpoints all point to
+@@ -132,6 +144,9 @@ typedef enum {
+ #endif
+ #if defined(VIRTSER_ENABLE)
+     USB_ENDPOINT_OUT_CDC_DATA,
++#endif
++#ifdef PICO_CONFIG_ENABLE
++    USB_ENDPOINT_OUT_PICO_CONFIG_MSC,
+ #endif
+     USB_ENDPOINT_OUT_COUNT,
+ } usb_endpoint_out_lut_t;
+diff --git a/tmk_core/protocol/usb_descriptor.c b/tmk_core/protocol/usb_descriptor.c
+index 38abb3781c..2e65501645 100644
+--- a/tmk_core/protocol/usb_descriptor.c
++++ b/tmk_core/protocol/usb_descriptor.c
+@@ -1102,6 +1102,45 @@ const USB_Descriptor_Configuration_t PROGMEM ConfigurationDescriptor = {
+         .PollingIntervalMS      = USB_POLLING_INTERVAL_MS
+     },
+ #endif
++
++#ifdef PICO_CONFIG_ENABLE
++    /*
++     * Pico configuration Mass Storage Class
++     */
++    .PicoConfig_Interface = {
++        .Header = {
++            .Size               = sizeof(USB_Descriptor_Interface_t),
++            .Type               = DTYPE_Interface
++        },
++        .InterfaceNumber        = PICO_CONFIG_INTERFACE,
++        .AlternateSetting       = 0x00,
++        .TotalEndpoints         = 2,
++        .Class                  = 0x08,
++        .SubClass               = 0x06,
++        .Protocol               = 0x50,
++        .InterfaceStrIndex      = NO_DESCRIPTOR
++    },
++    .PicoConfig_INEndpoint = {
++        .Header = {
++            .Size               = sizeof(USB_Descriptor_Endpoint_t),
++            .Type               = DTYPE_Endpoint
++        },
++        .EndpointAddress        = (ENDPOINT_DIR_IN | PICO_CONFIG_MSC_IN_EPNUM),
++        .Attributes             = (EP_TYPE_BULK | ENDPOINT_ATTR_NO_SYNC | ENDPOINT_USAGE_DATA),
++        .EndpointSize           = PICO_CONFIG_MSC_EPSIZE,
++        .PollingIntervalMS      = 0x00
++    },
++    .PicoConfig_OUTEndpoint = {
++        .Header = {
++            .Size               = sizeof(USB_Descriptor_Endpoint_t),
++            .Type               = DTYPE_Endpoint
++        },
++        .EndpointAddress        = (ENDPOINT_DIR_OUT | PICO_CONFIG_MSC_OUT_EPNUM),
++        .Attributes             = (EP_TYPE_BULK | ENDPOINT_ATTR_NO_SYNC | ENDPOINT_USAGE_DATA),
++        .EndpointSize           = PICO_CONFIG_MSC_EPSIZE,
++        .PollingIntervalMS      = 0x00
++    },
++#endif
+ };
+ 
+ /*
+  * String descriptors
+diff --git a/tmk_core/protocol/usb_descriptor.h b/tmk_core/protocol/usb_descriptor.h
+index 366a380fdd..e48bcea57b 100644
+--- a/tmk_core/protocol/usb_descriptor.h
++++ b/tmk_core/protocol/usb_descriptor.h
+@@ -144,6 +144,13 @@ typedef struct {
+     USB_HID_Descriptor_HID_t   Digitizer_HID;
+     USB_Descriptor_Endpoint_t  Digitizer_INEndpoint;
+ #endif
++
++#ifdef PICO_CONFIG_ENABLE
++    // Pico configuration Mass Storage Class interface
++    USB_Descriptor_Interface_t PicoConfig_Interface;
++    USB_Descriptor_Endpoint_t  PicoConfig_INEndpoint;
++    USB_Descriptor_Endpoint_t  PicoConfig_OUTEndpoint;
++#endif
+ } USB_Descriptor_Configuration_t;
+ 
+ /*
+@@ -193,5 +200,9 @@ enum usb_interfaces {
+ #if defined(DIGITIZER_ENABLE) && !defined(DIGITIZER_SHARED_EP)
+     DIGITIZER_INTERFACE,
+ #endif
++
++#ifdef PICO_CONFIG_ENABLE
++    PICO_CONFIG_INTERFACE,
++#endif
+     TOTAL_INTERFACES
+ };
+@@ -269,6 +280,15 @@ enum usb_endpoints {
+ #        define DIGITIZER_IN_EPNUM SHARED_IN_EPNUM
+ #    endif
+ #endif
++
++#ifdef PICO_CONFIG_ENABLE
++    PICO_CONFIG_MSC_IN_EPNUM = NEXT_EPNUM,
++#    ifdef USB_ENDPOINTS_ARE_REORDERABLE
++#        define PICO_CONFIG_MSC_OUT_EPNUM PICO_CONFIG_MSC_IN_EPNUM
++#    else
++    PICO_CONFIG_MSC_OUT_EPNUM = NEXT_EPNUM,
++#    endif
++#endif
+ };
+ 
+ #ifdef PROTOCOL_LUFA
+@@ -294,4 +314,8 @@ enum usb_endpoints {
+ #define JOYSTICK_EPSIZE 8
+ #define DIGITIZER_EPSIZE 8
+ 
++#ifdef PICO_CONFIG_ENABLE
++#    define PICO_CONFIG_MSC_EPSIZE 64
++#endif
++
+ uint16_t get_usb_descriptor(const uint16_t wValue, const uint16_t wIndex, const uint16_t wLength, const void** const DescriptorAddress);

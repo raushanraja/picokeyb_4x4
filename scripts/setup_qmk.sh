@@ -38,4 +38,5 @@ else
     "$VENV/bin/qmk" setup -H "$QMK_HOME" -y
 fi
 
+"$ROOT/scripts/patch_qmk.sh"
 echo "QMK setup complete"
