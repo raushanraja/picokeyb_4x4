@@ -6,6 +6,7 @@ KEYMAP ?= default
 FIRMWARE ?= $(ROOT)/.artifacts/pico_4x4_$(KEYMAP).uf2
 DRIVE ?=
 DRY_RUN ?= 0
+HOST ?= 0.0.0.0
 PORT ?= 8000
 
 .DEFAULT_GOAL := help
@@ -34,8 +35,8 @@ test: ## Run project-level tests
 	@bash $(ROOT)/tests/test_profile_switching.sh
 	@bash $(ROOT)/tests/test_tester_site.sh
 
-serve: ## Serve the static tester site at http://localhost:$(PORT)
-	@cd "$(ROOT)/tester" && python3 -m http.server "$(PORT)"
+serve: ## Serve the tester on the LAN (PORT=8000)
+	@HOST="$(HOST)" PORT="$(PORT)" "$(ROOT)/scripts/serve.sh"
 
 lint: setup ## Run QMK metadata lint for the base keyboard
 	@mkdir -p "$(QMK_HOME)/keyboards/pico_4x4"

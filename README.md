@@ -243,9 +243,25 @@ Run it with:
 make serve
 ```
 
-Then open <http://localhost:8000>. The site also works by opening
-`tester/index.html` directly in a browser. `make test` cross-checks the
-tester's layer data against `profile_switching.h` and `via.json`.
+The server binds to all interfaces and prints both addresses:
+
+```text
+LOCAL    http://localhost:8000
+NETWORK  http://192.168.1.42:8000
+BIND     0.0.0.0:8000
+```
+
+Open the `NETWORK` URL from another device on the same LAN. If it does not
+connect, allow TCP port 8000 through the host firewall. To keep the server
+localhost-only:
+
+```bash
+make serve HOST=127.0.0.1
+```
+
+The site also works by opening `tester/index.html` directly in a browser.
+`make test` cross-checks the tester's layer data against
+`profile_switching.h` and `via.json`.
 
 Notes:
 

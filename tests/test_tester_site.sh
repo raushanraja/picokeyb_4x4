@@ -24,3 +24,8 @@ if command -v node >/dev/null 2>&1; then
 else
     echo "node not found; skipping tester data checks" >&2
 fi
+
+bash -n "$ROOT/scripts/serve.sh"
+serve_output=$(DRY_RUN=1 PORT=8123 "$ROOT/scripts/serve.sh")
+grep -Fq 'http://localhost:8123' <<<"$serve_output"
+grep -Fq 'BIND' <<<"$serve_output"
