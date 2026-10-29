@@ -6,9 +6,10 @@ KEYMAP ?= default
 FIRMWARE ?= $(ROOT)/.artifacts/pico_4x4_$(KEYMAP).uf2
 DRIVE ?=
 DRY_RUN ?= 0
+PORT ?= 8000
 
 .DEFAULT_GOAL := help
-.PHONY: help setup build clean test lint all flash doctor qmk git-init
+.PHONY: help setup build clean test lint all flash doctor qmk git-init serve
 
 help: ## Show available commands
 	@awk 'BEGIN { FS = ":.*##"; print "Usage: make <target> [VARIABLE=value]"; print ""; print "Targets:" } /^[a-zA-Z0-9_.-]+:.*##/ { printf "  make %-12s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -31,6 +32,10 @@ test: ## Run project-level tests
 	@bash $(ROOT)/tests/test_uploader.sh
 	@bash $(ROOT)/tests/test_makefile.sh
 	@bash $(ROOT)/tests/test_profile_switching.sh
+	@bash $(ROOT)/tests/test_tester_site.sh
+
+serve: ## Serve the static tester site at http://localhost:$(PORT)
+	@cd "$(ROOT)/tester" && python3 -m http.server "$(PORT)"
 
 lint: setup ## Run QMK metadata lint for the base keyboard
 	@mkdir -p "$(QMK_HOME)/keyboards/pico_4x4"

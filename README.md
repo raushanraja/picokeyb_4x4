@@ -225,6 +225,44 @@ The VIA definition maps the visual key positions to the transposed
 electrical matrix used by this hand-wired board, so the UI shows the same
 4x4 arrangement as the physical keypad.
 
+## Tester Site
+
+`tester/` is a dependency-free static site with two panes:
+
+- **MAP** shows what each physical key sends on the selected profile, layer,
+  and view. Switch between `KEYMAP` and `WIRING`, and between `PHYSICAL`
+  (VIA order, matching the pad) and `MATRIX` (QMK `LAYOUT_ortho_4x4` order).
+- **CURRENT** captures live keyboard events and compares them with the
+  selected layer. A green `MATCH` confirms the mapping; amber `OTHER LAYER`
+  means the chord belongs to another layer; rose `NOT IN MAP` means it is
+  not bound anywhere.
+
+Run it with:
+
+```bash
+make serve
+```
+
+Then open <http://localhost:8000>. The site also works by opening
+`tester/index.html` directly in a browser. `make test` cross-checks the
+tester's layer data against `profile_switching.h` and `via.json`.
+
+Notes:
+
+- The browser sees HID output, not the pad's internal layer. Mirror the pad's
+  current layer with the `PROFILE` and `LAYER` controls before testing.
+- `M`, `Fn`, `OS`, and `CAS` emit no HID. Verify them by watching the next
+  key's output.
+- OS-reserved shortcuts (`Win+*`, `Alt+Tab`, `Alt+F4`) may be swallowed by
+  the OS. Use `KEY LOCK` in fullscreen (Chrome/Edge). `Win+L` locks the
+  Windows session and `Alt+F4` closes the focused window; the page cannot
+  prevent either.
+- The physical view follows `via.json`. On this build the keycap labelled
+  `del` (physical row 2, column 4) actually sends `Ctrl+Alt+7` on M1 and
+  `Win+L` on M2. The tester will show that; relabel or remap if unintended.
+- Mouse buttons can be tested from the `CURRENT` readout after enabling
+  `MOUSE BTN`. Mouse movement cannot be distinguished from a normal mouse.
+
 ## Upload
 
 1. Hold `BOOTSEL` while plugging the Pico into USB, or double-tap the

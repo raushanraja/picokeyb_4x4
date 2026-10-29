@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#08090c">
+    <meta name="description" content="Static reference map and live HID capture tester for the Pico 4x4 QMK keypad.">
+    <title>PICO 4X4 // KEYPAD TESTER</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+    <h1 class="sr-only">Pico 4x4 keypad tester</h1>
+
+    <header class="header">
+        <div class="crumb">
+            <span class="crumb-root">PICO-4X4</span>
+            <span class="crumb-sep">&gt;</span>
+            <span class="crumb-current">KEYPAD TESTER</span>
+            <span class="header-tag">MATRIX 4x4</span>
+        </div>
+        <div class="header-actions">
+            <span class="header-meta">VID 4449 &middot; PID 0001</span>
+            <button type="button" class="text-btn" id="helpBtn" data-ui>[ HELP ]</button>
+        </div>
+    </header>
+
+    <noscript>
+        <div class="noscript">JAVASCRIPT IS REQUIRED FOR THE MAP AND LIVE CAPTURE.</div>
+    </noscript>
+
+    <main class="split">
+        <section class="pane map-pane" aria-label="Key map reference">
+            <div class="pane-title">
+                <span class="pane-label">MAP</span>
+                <span class="rule"></span>
+                <span class="pane-hint">WHAT'S MAPPED WHERE</span>
+            </div>
+
+            <div class="controls">
+                <div class="control-row">
+                    <span class="control-label">PROFILE</span>
+                    <div class="seg" id="profileSeg"></div>
+                    <span class="control-note">BOOTS LAST OS</span>
+                </div>
+                <div class="control-row">
+                    <span class="control-label">LAYER</span>
+                    <div class="seg" id="modeSeg"></div>
+                    <span class="control-note" id="layerNote"></span>
+                </div>
+                <div class="control-row">
+                    <span class="control-label">VIEW</span>
+                    <div class="seg" id="viewSeg"></div>
+                    <div class="seg seg--spaced" id="orderSeg"></div>
+                </div>
+                <div class="order-note" id="orderNote"></div>
+            </div>
+
+            <div class="map-body">
+                <div class="map-main">
+                    <div class="grid-shell">
+                        <div class="key-grid" id="keyGrid" role="group" aria-label="Pico 4x4 key map"></div>
+                    </div>
+
+                    <div class="map-notes">
+                        <div>M / FN / OS / CAS EMIT NO HID. CONFIRM THE NEXT KEY OUTPUT.</div>
+                        <div>SELECT A KEY TO INSPECT ITS MATRIX POSITION AND GPIO PINS.</div>
+                    </div>
+                </div>
+
+                <aside class="map-side">
+                    <div class="section-head">
+                        <span class="section-label">SELECTED</span>
+                        <span class="rule"></span>
+                    </div>
+                    <div class="detail" id="detail" aria-live="polite"></div>
+                </aside>
+            </div>
+        </section>
+
+        <section class="pane test-pane" aria-label="Current test capture">
+            <div class="pane-title">
+                <span class="pane-label">CURRENT</span>
+                <span class="rule"></span>
+                <span class="pane-hint">LIVE HID CAPTURE</span>
+            </div>
+
+            <div class="current-meta">
+                <div class="current-layer">
+                    <span class="meta-label">LAYER</span>
+                    <span class="meta-value" id="currentLayer">WINDOWS / M1</span>
+                    <span class="meta-dim" id="currentFw">L_WIN_M1</span>
+                </div>
+                <button type="button" class="text-btn" id="lockBtn" data-ui>[ KEY LOCK ]</button>
+            </div>
+
+            <div class="readout" id="readout" tabindex="0" aria-label="Captured key chord">
+                <div class="readout-head">
+                    <span class="readout-state" id="readoutState" data-state="idle">IDLE</span>
+                    <span class="readout-meta" id="readoutMeta">CLICK TO ARM</span>
+                </div>
+                <div class="chord" id="chord">
+                    <span class="prompt">&gt;</span>
+                    <span class="idle-text">AWAITING INPUT</span><span class="cursor">&#9608;</span>
+                </div>
+                <div class="event-line" id="eventLine">code=&mdash; key=&mdash; keyCode=&mdash; repeat=&mdash;</div>
+            </div>
+
+            <div class="verdict verdict--idle" id="verdict" aria-live="polite">
+                <span class="verdict-tag">[ ]</span>
+                <span class="verdict-text">NO INPUT YET</span>
+                <span class="verdict-target" id="verdictTarget">SELECT A LAYER, THEN PRESS A KEY</span>
+            </div>
+
+            <div class="mods" id="mods"></div>
+
+            <div class="section-head">
+                <span class="section-label">HISTORY</span>
+                <span class="rule"></span>
+                <button type="button" class="text-btn text-btn--dim" id="clearBtn" data-ui>[ CLEAR ]</button>
+            </div>
+            <div class="history" id="history"></div>
+
+            <div class="section-head">
+                <span class="section-label">COVERAGE</span>
+                <span class="rule"></span>
+                <button type="button" class="text-btn text-btn--dim" id="nextBtn" data-ui>[ NEXT ]</button>
+                <button type="button" class="text-btn text-btn--dim" id="resetCoverageBtn" data-ui>[ RESET ]</button>
+            </div>
+            <div class="coverage">
+                <div class="coverage-line">
+                    <span class="coverage-bar" id="coverageBar" aria-hidden="true">[....................]</span>
+                    <span class="coverage-text" id="coverageText">0 / 0</span>
+                    <button type="button" class="text-btn text-btn--dim" id="mouseBtn" data-ui aria-pressed="false">[ ] MOUSE BTN</button>
+                </div>
+                <div class="coverage-note" id="coverageNote">SILENT 0 &middot; TESTABLE 0</div>
+            </div>
+
+            <div class="test-notes">
+                <div>OS-RESERVED SHORTCUTS MAY NOT REACH THE BROWSER.</div>
+                <div>USE KEY LOCK IN FULLSCREEN FOR ALT-TAB / WIN KEYS.</div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="statusbar">
+        <div class="status-left">
+            <span class="status-badge">TESTER</span>
+            <span class="status-state" id="statusState">IDLE</span>
+            <span class="status-sep">/</span>
+            <span class="status-text" id="statusLayer">WIN / M1</span>
+        </div>
+        <div class="status-right">
+            <span class="status-dim" id="statusCounts">OK 00 &middot; LAYER 00 &middot; CAS 00 &middot; NONE 00</span>
+            <span class="status-dim" id="statusLock">LOCK OFF</span>
+            <span class="status-dim">UTF-8</span>
+        </div>
+    </footer>
+</div>
+
+<dialog class="help-dialog" id="helpDialog">
+    <div class="dialog-panel">
+        <div class="dialog-head">
+            <span class="dialog-title">PICO 4X4 // TESTER NOTES</span>
+            <button type="button" class="text-btn" id="closeHelpBtn" data-ui>[ CLOSE ]</button>
+        </div>
+        <div class="dialog-body">
+            <div class="dialog-section">HOW TO TEST</div>
+            <ol class="help-list">
+                <li>Put the pad into the layer shown under <span class="mono-bright">MAP</span>.</li>
+                <li>Click <span class="mono-bright">CURRENT</span>, then press keys on the pad.</li>
+                <li>A green <span class="tone-ok">[OK]</span> means the observed chord exists on that layer.</li>
+                <li>Amber <span class="tone-warn">[!]</span> means it exists on another layer. Rose <span class="tone-bad">[X]</span> means no layer binds it.</li>
+                <li>Cyan <span class="mono-bright">[CAS]</span> is a likely one-shot CAS output: Ctrl+Alt+Shift+1&ndash;6.</li>
+            </ol>
+
+            <div class="dialog-section">READING THE MAP</div>
+            <p>
+                <span class="mono-bright">PHYSICAL</span> follows <span class="mono-bright">via.json</span> and matches the keycaps:
+                the top row maps to matrix rows 0&ndash;3. <span class="mono-bright">MATRIX</span> follows QMK
+                <span class="mono-bright">LAYOUT_ortho_4x4</span> row-major order. The README tables use the latter,
+                which is why they can look transposed versus the pad. The <span class="mono-bright">SELECTED</span>
+                panel shows the printed keycap in its <span class="mono-bright">KEYCAP</span> row.
+            </p>
+
+            <div class="dialog-section">SILENT KEYS</div>
+            <p>
+                <span class="mono-bright">M</span>, <span class="mono-bright">Fn</span>,
+                <span class="mono-bright">OS</span>, and <span class="mono-bright">CAS</span> emit no HID.
+                To verify them, watch the next key output. The browser cannot read the pad's current layer,
+                so mirror it with the <span class="mono-bright">LAYER</span> control.
+            </p>
+
+            <div class="dialog-section">CAPTURE LIMITS</div>
+            <p>
+                Windows and the compositor may swallow <span class="mono-bright">Win+*</span>,
+                <span class="mono-bright">Alt+Tab</span>, and <span class="mono-bright">Alt+F4</span> before the
+                browser sees them. Use <span class="mono-bright">KEY LOCK</span> in fullscreen (Chrome/Edge).
+                <span class="tone-bad">Win+L locks the session</span> and
+                <span class="tone-bad">Alt+F4 closes the window</span>; the page cannot stop either.
+            </p>
+            <p>
+                Windows may interpret <span class="mono-bright">Ctrl+Alt+N</span> as AltGr. If a chord looks wrong,
+                test on Linux or change the OS keyboard layout.
+            </p>
+
+            <div class="dialog-section">MOUSE BUTTONS</div>
+            <p>
+                Enable <span class="mono-bright">[ ] MOUSE BTN</span>, keep the pointer over the
+                <span class="mono-bright">CURRENT</span> readout, and click with the pad. Mouse movement cannot be
+                distinguished from a normal mouse, so only button 1 and 2 are testable.
+            </p>
+
+            <div class="dialog-section">COVERAGE</div>
+            <p>
+                <span class="mono-bright">[ NEXT ]</span> selects the next untested key in physical order.
+                <span class="mono-bright">[ RESET ]</span> clears coverage for the selected layer.
+                Coverage is stored in this browser, not read from the firmware.
+            </p>
+
+            <div class="dialog-section">STATE MARKS</div>
+            <pre class="help-legend">[OK]  MATCH          chord exists on the selected layer
+[!]   OTHER LAYER    chord exists on a different layer
+[CAS] CAS OUTPUT     Ctrl+Alt+Shift+1..6 (armed CAS)
+[X]   NOT IN MAP     no layer binds this chord
+[>]   SELECTED       selected tile in the map
+[.]   TESTED         tile has produced a match since reset</pre>
+        </div>
+    </div>
+</dialog>
+
+<script src="keymap.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
