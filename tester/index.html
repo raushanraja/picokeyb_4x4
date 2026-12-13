@@ -96,6 +96,11 @@
                 <button type="button" class="text-btn" id="lockBtn" data-ui>[ KEY LOCK ]</button>
             </div>
 
+            <div class="current-meta">
+                <button type="button" class="capture-btn" id="hidBtn" data-ui>Connect keypad</button>
+                <span class="meta-dim" id="hidStatus" role="status"></span>
+            </div>
+
             <div class="readout" id="readout" tabindex="0" aria-label="Captured key chord">
                 <div class="readout-head">
                     <span class="readout-state" id="readoutState" data-state="idle">IDLE</span>
@@ -140,7 +145,7 @@
 
             <div class="test-notes">
                 <div>OS-RESERVED SHORTCUTS MAY NOT REACH THE BROWSER.</div>
-                <div>USE KEY LOCK IN FULLSCREEN FOR ALT-TAB / WIN KEYS.</div>
+                <div>CONNECT THE KEYPAD VIA WEBHID TO TEST WITHOUT RUNNING SHORTCUTS.</div>
             </div>
         </section>
     </main>
@@ -167,7 +172,13 @@
             <button type="button" class="text-btn" id="closeHelpBtn" data-ui>[ CLOSE ]</button>
         </div>
         <div class="dialog-body">
-            <div class="dialog-section">HOW TO TEST</div>
+            <div class="dialog-section">WEBHID TEST MODE</div>
+            <p>
+                Choose <span class="mono-bright">Connect keypad</span> and wait for test mode to activate.
+                The map follows the keypad layer. Each press appears in History as <span class="mono-bright">HID</span>,
+                and Coverage counts physical keys for this session. Desktop output is muted.
+            </p>
+            <div class="dialog-section">BROWSER EVENT CAPTURE</div>
             <ol class="help-list">
                 <li>Put the pad into the layer shown under <span class="mono-bright">MAP</span>.</li>
                 <li>Click <span class="mono-bright">CURRENT</span>, then press keys on the pad.</li>
@@ -180,8 +191,8 @@
             <p>
                 <span class="mono-bright">PHYSICAL</span> follows <span class="mono-bright">via.json</span> and matches the keycaps:
                 the top row maps to matrix rows 0&ndash;3. <span class="mono-bright">MATRIX</span> follows QMK
-                <span class="mono-bright">LAYOUT_ortho_4x4</span> row-major order. The README tables use the latter,
-                which is why they can look transposed versus the pad. The <span class="mono-bright">SELECTED</span>
+                <span class="mono-bright">LAYOUT_ortho_4x4</span> row-major order. The README uses physical order.
+                The <span class="mono-bright">SELECTED</span>
                 panel shows the printed keycap in its <span class="mono-bright">KEYCAP</span> row.
             </p>
 
@@ -189,8 +200,8 @@
             <p>
                 <span class="mono-bright">M</span>, <span class="mono-bright">Fn</span>,
                 <span class="mono-bright">OS</span>, and <span class="mono-bright">CAS</span> emit no HID.
-                To verify them, watch the next key output. The browser cannot read the pad's current layer,
-                so mirror it with the <span class="mono-bright">LAYER</span> control.
+                WebHID reports these keys directly. In browser event capture, watch the next key output
+                and mirror the pad's layer with the <span class="mono-bright">LAYER</span> control.
             </p>
 
             <div class="dialog-section">CAPTURE LIMITS</div>
@@ -221,7 +232,8 @@
             </p>
 
             <div class="dialog-section">STATE MARKS</div>
-            <pre class="help-legend">[OK]  MATCH          chord exists on the selected layer
+            <pre class="help-legend">[HID] CAPTURED       physical key reported by the keypad
+[OK]  MATCH          chord exists on the selected layer
 [!]   OTHER LAYER    chord exists on a different layer
 [CAS] CAS OUTPUT     Ctrl+Alt+Shift+1..6 (armed CAS)
 [X]   NOT IN MAP     no layer binds this chord
@@ -233,5 +245,6 @@
 
 <script src="keymap.js"></script>
 <script src="app.js"></script>
+<script src="webhid.js"></script>
 </body>
 </html>

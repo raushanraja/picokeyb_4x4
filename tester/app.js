@@ -219,10 +219,12 @@
     }
 
     function coverageFor(layerId) {
-        return state.coverage[layerId] || new Set();
+        var coverage = state.directCapture ? state.directCoverage : state.coverage;
+        return coverage[layerId] || new Set();
     }
 
     function resetInput() {
+        state.directReport = null;
         state.lastChord = null;
         state.lastEvent = null;
         state.lastResult = null;
@@ -325,11 +327,11 @@
             var posWrap = el("span", "key-pos");
             var marker = el("span", "key-marker", "[ ]");
             posWrap.appendChild(marker);
-            posWrap.appendChild(el("span", "key-pos-text", posLabel));
-
-            var matrixLabel = el("span", "key-matrix", "m" + matrix.row + "," + matrix.col);
             meta.appendChild(posWrap);
-            meta.appendChild(matrixLabel);
+            if (state.view === "wiring") {
+                posWrap.appendChild(el("span", "key-pos-text", posLabel));
+                meta.appendChild(el("span", "key-matrix", "m" + matrix.row + "," + matrix.col));
+            }
 
             var label = el("span", "key-label");
             if (state.view === "wiring") {
@@ -342,16 +344,11 @@
                 label.appendChild(document.createTextNode((resolved.transparent ? "-> " : "") + shown.label));
             }
 
-            var code = el("span", "key-code");
-            if (state.view === "wiring") {
-                code.textContent = "R" + matrix.row + " / C" + matrix.col + " / " + M.diode;
-            } else {
-                code.textContent = rawEntry.raw;
-            }
-
             button.appendChild(meta);
             button.appendChild(label);
-            button.appendChild(code);
+            if (state.view === "wiring") {
+                button.appendChild(el("span", "key-code", "R" + matrix.row + " / C" + matrix.col + " / " + M.diode));
+            }
             button.title = shown.note;
             button.setAttribute("aria-label",
                 posLabel + " matrix " + matrix.row + "," + matrix.col + " " + shown.label + " " + rawEntry.raw);
@@ -401,7 +398,7 @@
             } else if (isTested) {
                 marker.textContent = "[.]";
             } else {
-                marker.textContent = "[ ]";
+                marker.textContent = state.view === "wiring" ? "[ ]" : "";
             }
         });
     }
@@ -602,6 +599,18 @@
     }
 
     function renderCurrent() {
+        if (state.directCapture) {
+            var report = state.directReport;
+            els.readoutState.textContent = report ? (report.pressed ? "PRESSED" : "RELEASED") : "READY";
+            els.readoutState.dataset.state = report && report.pressed ? "live" : "ready";
+            els.readoutMeta.textContent = "";
+            els.chord.textContent = report ? report.label : "PRESS A KEY ON THE PAD";
+            els.eventLine.textContent = report
+                ? "Keycap " + M.keycapFor(report.index) + " · default mapping · QMK 0x" + report.keycode
+                : "";
+            return;
+        }
+
         var chord = state.lastChord;
         var stateText = "IDLE";
         var stateValue = "idle";
@@ -660,7 +669,16 @@
         var text = "NO INPUT YET";
         var target = "SELECT A LAYER, THEN PRESS A KEY";
 
-        if (result && result.type === "match") {
+        if (result && result.type === "direct") {
+            tone = "direct";
+            tag = "[HID]";
+            text = "KEY CAPTURED";
+            var captured = result.matches[0];
+            target = M.layerShort(captured.layerId) + " · " + positionLabel(captured.index) + " · QMK 0x" + result.keycode;
+        } else if (state.directCapture) {
+            text = "READY FOR WEBHID INPUT";
+            target = "PRESS A KEY ON THE CONNECTED PAD";
+        } else if (result && result.type === "match") {
             tone = "match";
             tag = "[OK]";
             text = "MATCH";
@@ -716,7 +734,7 @@
 
         els.mods.textContent = "";
         definitions.forEach(function (definition) {
-            var on = pressed.has(definition.code);
+            var on = pressed.has(definition.code) || pressed.has(definition.code.replace("Left", "Right"));
             var node = el("span", "mod", "[" + (on ? "x" : " ") + "] " + definition.label);
             node.dataset.on = on ? "true" : "false";
             els.mods.appendChild(node);
@@ -734,7 +752,7 @@
         state.history.forEach(function (item) {
             var result = item.result;
             var tone = result.type;
-            var status = tone === "match" ? "OK" : tone === "other" ? "LAYER" : tone === "cas" ? "CAS" : "NONE";
+            var status = tone === "match" ? "OK" : tone === "other" ? "LAYER" : tone === "cas" ? "CAS" : tone === "direct" ? "HID" : "NONE";
             var primary = result.matches && result.matches.length ? result.matches[0] : null;
             var row;
 
@@ -754,12 +772,12 @@
             var time = new Date(item.at);
             var timeText = pad2(time.getHours()) + ":" + pad2(time.getMinutes()) + ":" + pad2(time.getSeconds());
             row.appendChild(el("span", "history-time", timeText));
-            row.appendChild(el("span", "history-chord", chordText(item.chord)));
+            row.appendChild(el("span", "history-chord", (tone === "direct" ? item.chord : chordText(item.chord))));
             row.appendChild(el("span", "history-state history-state--" + tone, status));
 
             var target = "\u2014";
             if (primary) {
-                var prefix = result.type === "other" ? M.layerShort(primary.layerId) + " " : "";
+                var prefix = (result.type === "other" || result.type === "direct") ? M.layerShort(primary.layerId) + " " : "";
                 target = prefix + positionLabel(primary.index);
             }
             row.appendChild(el("span", "history-target", target));
@@ -774,7 +792,7 @@
 
         for (var index = 0; index < 16; index += 1) {
             var entry = M.resolveEntry(layerId, index).entry;
-            if (entry.kind === "key") {
+            if (state.directCapture || entry.kind === "key") {
                 capturable.push(index);
             } else if (entry.kind === "mousebtn" && state.mouseCapture) {
                 capturable.push(index);
@@ -805,10 +823,13 @@
         els.coverageText.textContent = covered + " / " + total;
 
         var notCaptured = 16 - total;
-        els.coverageNote.textContent = "NOT CAPTURED " + notCaptured + " \u00b7 TESTABLE " + total +
-            (info.directions ? " \u00b7 MOUSE DIR " + info.directions : "") +
-            (state.mouseCapture ? " \u00b7 MOUSE ON" : " \u00b7 MOUSE OFF");
+        els.coverageNote.textContent = state.directCapture
+            ? "PHYSICAL KEYS CAPTURED THIS SESSION"
+            : "NOT CAPTURED " + notCaptured + " · TESTABLE " + total +
+                (info.directions ? " · MOUSE DIR " + info.directions : "") +
+                (state.mouseCapture ? " · MOUSE ON" : " · MOUSE OFF");
 
+        els.mouseBtn.hidden = state.directCapture;
         els.mouseBtn.textContent = (state.mouseCapture ? "[x]" : "[ ]") + " MOUSE BTN";
         els.mouseBtn.setAttribute("aria-pressed", String(state.mouseCapture));
         els.readout.classList.toggle("is-mouse-armed", state.mouseCapture);
@@ -842,6 +863,7 @@
         var other = 0;
         var cas = 0;
         var none = 0;
+        var direct = 0;
 
         state.history.forEach(function (item) {
             if (item.result.type === "match") {
@@ -850,17 +872,22 @@
                 other += 1;
             } else if (item.result.type === "cas") {
                 cas += 1;
+            } else if (item.result.type === "direct") {
+                direct += 1;
             } else {
                 none += 1;
             }
         });
 
-        var status = pressed.size > 0 ? "LIVE" : state.armed ? "ARMED" : "IDLE";
+        var status = state.directCapture ? "WEBHID" : pressed.size > 0 ? "LIVE" : state.armed ? "ARMED" : "IDLE";
         els.statusState.textContent = status;
         els.statusState.dataset.state = status.toLowerCase();
         els.statusLayer.textContent = shortLayerName();
-        els.statusCounts.textContent = "OK " + pad2(ok) + " \u00b7 LAYER " + pad2(other) +
-            " \u00b7 CAS " + pad2(cas) + " \u00b7 NONE " + pad2(none);
+        els.statusCounts.toggleAttribute("data-capture-count", state.directCapture);
+        els.statusCounts.textContent = state.directCapture
+            ? direct + (direct === 1 ? " capture" : " captures")
+            : "OK " + pad2(ok) + " · LAYER " + pad2(other) + " · CAS " + pad2(cas) + " · NONE " + pad2(none);
+        els.statusLock.hidden = state.directCapture;
         els.statusLock.textContent = state.locked ? "LOCK ON" : "LOCK OFF";
         els.statusLock.classList.toggle("status-lock-on", state.locked);
     }
@@ -877,6 +904,7 @@
     }
 
     function renderAll() {
+        updateLockButton();
         updateLayerHeader();
         renderControls();
         renderGrid();
@@ -986,18 +1014,21 @@
         state.live = live;
         state.matchedIndices = [];
 
-        if (result.type === "match") {
+        if (result.type === "match" || result.type === "direct") {
+            var coverage = state.directCapture ? state.directCoverage : state.coverage;
             state.selectedIndex = result.matches[0].index;
             result.matches.forEach(function (match) {
                 if (state.matchedIndices.indexOf(match.index) === -1) {
                     state.matchedIndices.push(match.index);
                 }
-                if (!state.coverage[match.layerId]) {
-                    state.coverage[match.layerId] = new Set();
+                if (!coverage[match.layerId]) {
+                    coverage[match.layerId] = new Set();
                 }
-                state.coverage[match.layerId].add(match.index);
+                coverage[match.layerId].add(match.index);
             });
-            saveCoverage();
+            if (!state.directCapture) {
+                saveCoverage();
+            }
         }
 
         state.history.unshift({
@@ -1025,6 +1056,9 @@
     }
 
     function onKeyDown(event) {
+        if (state.directCapture) {
+            return;
+        }
         if (els.helpDialog.open) {
             return;
         }
@@ -1085,6 +1119,9 @@
     }
 
     function onKeyUp(event) {
+        if (state.directCapture) {
+            return;
+        }
         if (els.helpDialog.open) {
             return;
         }
@@ -1119,6 +1156,9 @@
     }
 
     function handleReadoutPointer(event) {
+        if (state.directCapture) {
+            return;
+        }
         if (event.button !== 0 && event.button !== 2) {
             return;
         }
@@ -1165,16 +1205,20 @@
 
     function resetCoverage() {
         var layerId = currentLayerId();
-        if (state.coverage[layerId]) {
-            state.coverage[layerId].clear();
+        coverageFor(layerId).clear();
+        if (!state.directCapture) {
+            saveCoverage();
         }
-        saveCoverage();
         renderDetail();
         renderCoverage();
         updateGridHighlights();
     }
 
     function updateLockButton() {
+        els.lockBtn.hidden = state.directCapture;
+        if (state.directCapture) {
+            return;
+        }
         var supported = !!(navigator.keyboard && typeof navigator.keyboard.lock === "function");
 
         if (!supported) {
@@ -1345,9 +1389,56 @@
     function init() {
         cacheElements();
         bindEvents();
-        updateLockButton();
         renderAll();
     }
+
+    document.addEventListener("pico-capture-state", function (event) {
+        state.directCapture = event.detail;
+        state.directCoverage = {};
+        resetInput();
+        renderAll();
+    });
+
+    document.addEventListener("pico-capture-report", function (event) {
+        var report = event.detail;
+        var layer = M.layers[M.layerOrder[report.layer]];
+        if (!layer) {
+            return;
+        }
+        if (report.index === undefined && state.profile === layer.profile && state.mode === layer.mode) {
+            return;
+        }
+        var layerChanged = state.profile !== layer.profile || state.mode !== layer.mode;
+        state.profile = layer.profile;
+        state.mode = layer.mode;
+        if (report.index !== undefined) {
+            state.directReport = report;
+            var modifier = {
+                "00e0": "ControlLeft", "00e1": "ShiftLeft", "00e2": "AltLeft", "00e3": "MetaLeft",
+                "00e4": "ControlRight", "00e5": "ShiftRight", "00e6": "AltRight", "00e7": "MetaRight"
+            }[report.keycode];
+            if (modifier && report.pressed) {
+                pressed.add(modifier);
+            } else if (modifier) {
+                pressed.delete(modifier);
+            }
+            if (report.pressed) {
+                var entry = M.resolveEntry(layer.id, report.index).entry;
+                handleResult({
+                    type: "direct",
+                    keycode: report.keycode,
+                    matches: [{ layerId: layer.id, index: report.index, entry: entry }]
+                }, report.label, null, true);
+            } else {
+                state.live = false;
+                renderAfterInput();
+            }
+            if (!layerChanged) {
+                return;
+            }
+        }
+        renderAll();
+    });
 
     init();
 })();

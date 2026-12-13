@@ -9,3 +9,6 @@ NKRO_ENABLE = yes
 BACKLIGHT_ENABLE = no
 RGBLIGHT_ENABLE = no
 RGB_MATRIX_ENABLE = no
+
+RAW_ENABLE = yes
+SRC += test_capture.c

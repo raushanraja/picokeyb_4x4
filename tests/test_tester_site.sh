@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 SITE="$ROOT/tester"
 
-for file in index.html styles.css keymap.js app.js favicon.svg; do
+for file in index.html styles.css keymap.js app.js webhid.js favicon.svg; do
     test -f "$SITE/$file" || {
         echo "missing tester file: $SITE/$file" >&2
         exit 1
@@ -20,7 +20,9 @@ grep -Fq 'id="readout"' "$SITE/index.html"
 if command -v node >/dev/null 2>&1; then
     node --check "$SITE/keymap.js"
     node --check "$SITE/app.js"
+    node --check "$SITE/webhid.js"
     node "$ROOT/tests/check_tester_site.js" "$ROOT"
+    node "$ROOT/tests/check_webhid.js"
 else
     echo "node not found; skipping tester data checks" >&2
 fi

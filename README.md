@@ -241,43 +241,43 @@ electrical matrix used by this hand-wired board, so the UI shows the same
 
 ## Tester Site
 
-`tester/` is a dependency-free static site with two panes:
+![Keypad tester showing Windows M2, WebHID output muted, and a capture history](assets/images/tester-webhid.png)
 
-- **MAP** shows what each physical key sends on the selected profile, layer,
-  and view. Switch between `KEYMAP` and `WIRING`, and between `PHYSICAL`
-  (VIA order, matching the pad) and `MATRIX` (QMK `LAYOUT_ortho_4x4` order).
-- **CURRENT** captures live keyboard events and compares them with the
-  selected layer. A green `MATCH` confirms the mapping; amber `OTHER LAYER`
-  means the chord belongs to another layer; rose `NOT IN MAP` means it is
-  not bound anywhere.
+The screenshot shows Windows M2 with sample WebHID captures.
 
-Run it with:
+- **Map** shows the action assigned to each key and marks captured positions.
+  Select a key for its matrix coordinates, keycode, and GPIO pins. Switch to
+  **Wiring** for a grid of pins, or **Matrix** for QMK's electrical order.
+- **Current** shows the last press or release. **History** records each press,
+  and **Coverage** tracks the physical keys captured on the current layer.
 
-```bash
-make serve
-```
+Start the tester with `make serve`. It binds to all interfaces and prints
+its local and LAN URLs. Use `make serve HOST=127.0.0.1` for localhost only,
+or set `PORT` to choose another port.
 
-The server binds to all interfaces and prints both addresses:
+### Test without running shortcuts
 
-```text
-LOCAL    http://localhost:8000
-NETWORK  http://192.168.1.42:8000
-BIND     0.0.0.0:8000
-```
+1. Build and flash either firmware variant with the WebHID test support.
+2. Run `make serve HOST=127.0.0.1` and open the printed localhost URL in
+   Chrome or Edge. WebHID is available on localhost and HTTPS origins.
+3. Release all keypad keys, choose **Connect keypad**, and select the Pico.
+   Wait for **Output muted** before pressing keys.
+4. The tester follows the firmware's active layer and shows the physical
+   key, its default mapping, and the QMK keycode. During the session the
+   keypad suppresses keyboard and mouse output and keeps profile changes
+   in memory. VIA custom mappings can differ from the displayed defaults.
+5. Choose **Stop testing** and release any held keypad keys to restore
+   normal output and your original profile and layer. Switching away from
+   the tab stops capture. If the tab or connection disappears, the keypad
+   stops capture after a three-second timeout once all keys are released.
 
-Open the `NETWORK` URL from another device on the same LAN. If it does not
-connect, allow TCP port 8000 through the host firewall. To keep the server
-localhost-only:
+If Chrome lists the Pico but can't open it on Linux, check that your
+desktop user has access to its Raw HID device (`hidraw`).
 
-```bash
-make serve HOST=127.0.0.1
-```
+### Browser event capture
 
-The site also works by opening `tester/index.html` directly in a browser.
-`make test` cross-checks the tester's layer data against
-`profile_switching.h` and `via.json`.
-
-Notes:
+The original keyboard and mouse capture is available without a WebHID session,
+including when opening `tester/index.html` directly.
 
 - The browser sees HID output, not the pad's internal layer. Mirror the pad's
   current layer with the `PROFILE` and `LAYER` controls before testing.

@@ -39,6 +39,23 @@ typedef enum {
 static pico_4x4_profile_t pico_4x4_profile = PICO_PROFILE_WINDOWS;
 static bool pico_4x4_alt_tab_active = false;
 static bool pico_4x4_ctrl_alt_shift_active = false;
+static bool pico_4x4_testing = false;
+static pico_4x4_profile_t pico_4x4_saved_profile;
+static layer_state_t pico_4x4_saved_layers;
+
+void pico_4x4_set_testing(bool active) {
+    if (active) {
+        pico_4x4_saved_profile = pico_4x4_profile;
+        pico_4x4_saved_layers = layer_state;
+    } else {
+        pico_4x4_profile = pico_4x4_saved_profile;
+        layer_state_set(pico_4x4_saved_layers);
+    }
+    pico_4x4_alt_tab_active = false;
+    pico_4x4_ctrl_alt_shift_active = false;
+    pico_4x4_testing = active;
+}
+
 
 static void pico_4x4_release_ctrl_alt_shift(void) {
     unregister_code(KC_LSFT);
@@ -150,7 +167,9 @@ static void pico_4x4_toggle_os_profile(void) {
     pico_4x4_profile = pico_4x4_profile == PICO_PROFILE_WINDOWS
                            ? PICO_PROFILE_LINUX
                            : PICO_PROFILE_WINDOWS;
-    eeconfig_update_user((uint32_t)pico_4x4_profile);
+    if (!pico_4x4_testing) {
+        eeconfig_update_user((uint32_t)pico_4x4_profile);
+    }
     layer_move(pico_4x4_layer_for_profile(pico_4x4_profile, m2));
 }
 
