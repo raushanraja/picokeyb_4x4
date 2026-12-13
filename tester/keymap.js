@@ -107,95 +107,20 @@
             "Holds Left Ctrl. Release it before the next test chord."
         ),
 
+        k0: chord("0", "KC_0", "Digit0", {}, "Sends the number 0."),
+        k1: chord("1", "KC_1", "Digit1", {}, "Sends the number 1."),
+        k2: chord("2", "KC_2", "Digit2", {}, "Sends the number 2."),
+        k3: chord("3", "KC_3", "Digit3", {}, "Sends the number 3."),
+        k4: chord("4", "KC_4", "Digit4", {}, "Sends the number 4."),
         k5: chord("5", "KC_5", "Digit5", {}, "Sends the number 5."),
         k6: chord("6", "KC_6", "Digit6", {}, "Sends the number 6."),
+        k7: chord("7", "KC_7", "Digit7", {}, "Sends the number 7."),
+        k8: chord("8", "KC_8", "Digit8", {}, "Sends the number 8."),
+        k9: chord("9", "KC_9", "Digit9", {}, "Sends the number 9."),
+        dot: chord(".", "KC_DOT", "Period", {}, "Sends a period."),
 
-        altTab: chord(
-            "ALT+TAB",
-            "LALT(KC_TAB)",
-            "Tab",
-            ALT,
-            "OS-reserved: the system switches windows. Use KEY LOCK if testing inside the browser."
-        ),
-        altF4: chord(
-            "ALT+F4",
-            "LALT(KC_F4)",
-            "F4",
-            ALT,
-            "Closes the focused window. The browser cannot stop this; use with care.",
-            true
-        ),
-        guiTab: chord(
-            "WIN+TAB",
-            "LGUI(KC_TAB)",
-            "Tab",
-            GUI,
-            "Windows task view. OS-reserved; likely swallowed before the browser sees it."
-        ),
-        guiE: chord(
-            "WIN+E",
-            "LGUI(KC_E)",
-            "KeyE",
-            GUI,
-            "Opens File Explorer. OS-reserved; likely swallowed before the browser sees it."
-        ),
-        guiR: chord(
-            "WIN+R",
-            "LGUI(KC_R)",
-            "KeyR",
-            GUI,
-            "Opens the Run dialog. OS-reserved; likely swallowed before the browser sees it."
-        ),
-        guiD: chord(
-            "WIN+D",
-            "LGUI(KC_D)",
-            "KeyD",
-            GUI,
-            "Shows the desktop. OS-reserved; likely swallowed before the browser sees it."
-        ),
-        guiL: chord(
-            "WIN+L",
-            "LGUI(KC_L)",
-            "KeyL",
-            GUI,
-            "Locks the Windows session immediately. On this build it sits at the keycap labelled 'del'; the browser cannot prevent it.",
-            true
-        ),
-        guiF: chord(
-            "WIN+F",
-            "LGUI(KC_F)",
-            "KeyF",
-            GUI,
-            "Windows feedback/search shortcut on some versions. OS-reserved."
-        ),
-        guiLeft: chord(
-            "WIN+LEFT",
-            "LGUI(KC_LEFT)",
-            "ArrowLeft",
-            GUI,
-            "Snaps the window left. OS-reserved; likely swallowed before the browser sees it."
-        ),
-        guiRight: chord(
-            "WIN+RIGHT",
-            "LGUI(KC_RGHT)",
-            "ArrowRight",
-            GUI,
-            "Snaps the window right. OS-reserved; likely swallowed before the browser sees it."
-        ),
-        guiUp: chord(
-            "WIN+UP",
-            "LGUI(KC_UP)",
-            "ArrowUp",
-            GUI,
-            "Maximises the window. OS-reserved; likely swallowed before the browser sees it."
-        ),
-        guiDown: chord(
-            "WIN+DOWN",
-            "LGUI(KC_DOWN)",
-            "ArrowDown",
-            GUI,
-            "Restores or minimises the window. OS-reserved; likely swallowed before the browser sees it."
-        ),
+        guiD: chord("WIN+D", "LGUI(KC_D)", "KeyD", GUI, "Shows the desktop."),
+        guiF: chord("WIN+F", "LGUI(KC_F)", "KeyF", GUI, "Opens Feedback Hub."),
 
         ctrlZ: chord("CTRL+Z", "LCTL(KC_Z)", "KeyZ", CTRL),
         ctrlY: chord("CTRL+Y", "LCTL(KC_Y)", "KeyY", CTRL),
@@ -273,10 +198,10 @@
 
     function windowsM2Keys() {
         return [
-            K.altTab, K.guiE, K.m, K.fnWinM2,
-            K.guiTab, K.guiR, K.guiLeft, K.ctrl,
-            K.guiD, K.guiUp, K.guiDown, K.esc,
-            K.altF4, K.guiL, K.guiRight, K.enter
+            K.k1, K.k5, K.m, K.fnWinM2,
+            K.k2, K.k6, K.k9, K.bspc,
+            K.k3, K.k7, K.k0, K.esc,
+            K.k4, K.k8, K.dot, K.enter
         ];
     }
 
@@ -326,7 +251,7 @@
             label: "WINDOWS / M2",
             short: "WIN/M2",
             fw: "L_WIN_M2",
-            role: "APPS + WINDOWS",
+            role: "NUMBER ENTRY",
             base: null,
             keys: windowsM2Keys()
         },
@@ -407,7 +332,7 @@
     /*
      * Printed legends on the keycaps, in physical row-major order.
      * The 'del' cap is the known mismatch: the firmware sends Ctrl+Alt+7
-     * on M1 and Win+L on M2 at that position.
+     * on M1 and 8 on Windows M2 at that position.
      */
     var KEYCAPS = ["1", "2", "3", "4", "5", "6", "^", "del", "M1", "<", "v", ">", "fn", "ctrl", "X", "\u25a1"];
 

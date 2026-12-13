@@ -68,10 +68,10 @@ static void pico_4x4_tap_ctrl_alt_shift(uint16_t keycode) {
 
 #define PICO_4X4_WINDOWS_M2_LAYER \
     LAYOUT_ortho_4x4( \
-        LALT(KC_TAB), LGUI(KC_E), M_TOGGLE, MO(L_WIN_M2_FN), \
-        LGUI(KC_TAB), LGUI(KC_R), LGUI(KC_LEFT), KC_LCTL, \
-        LGUI(KC_D), LGUI(KC_UP), LGUI(KC_DOWN), KC_ESC, \
-        LALT(KC_F4), LGUI(KC_L), LGUI(KC_RGHT), KC_ENT \
+        KC_1, KC_5, M_TOGGLE, MO(L_WIN_M2_FN), \
+        KC_2, KC_6, KC_9,     KC_BSPC, \
+        KC_3, KC_7, KC_0,     KC_ESC,  \
+        KC_4, KC_8, KC_DOT,   KC_ENT  \
     )
 
 #define PICO_4X4_WINDOWS_FN_LAYER \
@@ -173,6 +173,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     }
 
     if (pico_4x4_ctrl_alt_shift_active && keycode != CTRL_ALT_SHIFT_MODE) {
+        bool windows_m1_fn = layer_state_is(L_WIN_FN);
         uint16_t number = KC_NO;
         if (keycode == ALT_TAB_MODE || keycode == LCA(KC_1) || keycode == LCTL(KC_Z)) {
             number = KC_1;
@@ -182,9 +183,9 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             number = KC_3;
         } else if (keycode == LCA(KC_4)) {
             number = KC_4;
-        } else if (keycode == KC_5 || keycode == LCA(KC_5) || keycode == LCTL(KC_V)) {
+        } else if ((windows_m1_fn && keycode == KC_5) || keycode == LCA(KC_5) || keycode == LCTL(KC_V)) {
             number = KC_5;
-        } else if (keycode == KC_6 || keycode == LCA(KC_6) || keycode == LCTL(KC_A)) {
+        } else if ((windows_m1_fn && keycode == KC_6) || keycode == LCA(KC_6) || keycode == LCTL(KC_A)) {
             number = KC_6;
         }
 

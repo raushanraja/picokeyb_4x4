@@ -24,6 +24,8 @@ Legend:
 
 ## Base Layout (M1)
 
+![Base layout in physical keypad order](assets/keymaps/base.svg)
+
 This is the power-on layout for both OS profiles. Windows M1, Linux M1,
 and Linux M2 all share this arrangement; only the Fn target differs
 (`L_WIN_FN` on Windows, `L_LINUX_FN` on Linux).
@@ -54,22 +56,30 @@ Notes:
 | Layer | How to reach it | Purpose |
 | --- | --- | --- |
 | Windows M1 | Default | `Ctrl+Alt+1` … `Ctrl+Alt+7` shortcuts |
-| Windows M2 | Tap `M` on Windows M1 | App and window controls |
+| Windows M2 | Tap `M` on Windows M1 | Number entry |
 | Windows M1 + Fn | Hold `Fn` on Windows M1 | Numbers, Alt-Tab, mouse, navigation |
 | Windows M2 + Fn | Hold `Fn` on Windows M2 | Text editing |
 | Linux M1 / M2 | Switch OS, then tap `M` | Same base layout as Windows M1 |
 | Linux + Fn | Hold `Fn` on Linux | Mouse movement and navigation (mostly transparent) |
 
-### Windows M2 — App and Window Controls
+### Windows M2 — Number Entry
+
+![Windows M2 number-entry layout in physical keypad order](assets/keymaps/windows-m2.svg)
 
 | Row | Col 1 | Col 2 | Col 3 | Col 4 |
 | --- | --- | --- | --- | --- |
-| 1 | `Alt+Tab` | `Win+Tab` | `Win+D` | `Alt+F4` |
-| 2 | `Win+E` | `Win+R` | `Win+Up` | `Win+L` |
-| 3 | `M` | `Win+Left` | `Win+Down` | `Win+Right` |
-| 4 | `Fn` | `Ctrl` | `Esc` | `Enter` |
+| 1 | `1` | `2` | `3` | `4` |
+| 2 | `5` | `6` | `7` | `8` |
+| 3 | `M` | `9` | `0` | `.` |
+| 4 | `Fn` | `Backspace` | `Esc` | `Enter` |
+
+Digits and period use standard number-row keycodes and work independently
+of Num Lock. The printed `ctrl` key sends Backspace on this layer.
+Hold `Fn` to reach the M2 editing layer and its Ctrl key.
 
 ### Windows M1 + Fn — Numbers, Mouse, and Navigation
+
+![Windows M1 Fn layout in physical keypad order](assets/keymaps/windows-m1-fn.svg)
 
 | Row | Col 1 | Col 2 | Col 3 | Col 4 |
 | --- | --- | --- | --- | --- |
@@ -96,6 +106,8 @@ Notes:
 
 ### Windows M2 + Fn — Text Editing
 
+![Windows M2 Fn editing layout in physical keypad order](assets/keymaps/windows-m2-fn.svg)
+
 | Row | Col 1 | Col 2 | Col 3 | Col 4 |
 | --- | --- | --- | --- | --- |
 | 1 | `Ctrl+Z` | `Ctrl+Y` | `Ctrl+X` | `CAS‡` |
@@ -114,6 +126,8 @@ Notes:
 - `—` (row 4, col 1) is transparent and keeps the Fn layer held.
 
 ### Linux + Fn — Mouse Movement and Navigation
+
+![Linux Fn layout in physical keypad order](assets/keymaps/linux-fn.svg)
 
 Mostly transparent; transparent keys fall through to the Linux base layer.
 
@@ -269,13 +283,11 @@ Notes:
   current layer with the `PROFILE` and `LAYER` controls before testing.
 - `M`, `Fn`, `OS`, and `CAS` emit no HID. Verify them by watching the next
   key's output.
-- OS-reserved shortcuts (`Win+*`, `Alt+Tab`, `Alt+F4`) may be swallowed by
-  the OS. Use `KEY LOCK` in fullscreen (Chrome/Edge). `Win+L` locks the
-  Windows session and `Alt+F4` closes the focused window; the page cannot
-  prevent either.
+- OS-reserved shortcuts such as `Win+D` and `Alt+Tab` may be swallowed by
+  the OS. Use `KEY LOCK` in fullscreen (Chrome/Edge) when testing them.
 - The physical view follows `via.json`. On this build the keycap labelled
   `del` (physical row 2, column 4) actually sends `Ctrl+Alt+7` on M1 and
-  `Win+L` on M2. The tester will show that; relabel or remap if unintended.
+  `8` on Windows M2.
 - Mouse buttons can be tested from the `CURRENT` readout after enabling
   `MOUSE BTN`. Mouse movement cannot be distinguished from a normal mouse.
 

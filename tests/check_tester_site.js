@@ -95,7 +95,14 @@ assert.deepStrictEqual(topRow, [
     "CTRL+ALT+4"
 ], "physical top row should be Ctrl+Alt+1..4");
 
-assert.strictEqual(M.layers["win-m2"].keys[13].raw, "LGUI(KC_L)", "Win+L must stay on the physical row 2 column 4 position");
+assert.deepStrictEqual(viaOrder.map(function (index) {
+    return M.layers["win-m2"].keys[index].raw;
+}), [
+    "KC_1", "KC_2", "KC_3", "KC_4",
+    "KC_5", "KC_6", "KC_7", "KC_8",
+    "M_TOGGLE", "KC_9", "KC_0", "KC_DOT",
+    "MO(L_WIN_M2_FN)", "KC_BSPC", "KC_ESC", "KC_ENT"
+], "Windows M2 should match the physical number-entry layout");
 assert.strictEqual(M.layers["win-fn"].keys[0].raw, "ALT_TAB_MODE", "Alt-Tab mode must stay on the physical row 1 column 1 position");
 assert.strictEqual(M.keycapFor(0), "1", "physical top-left keycap should be 1");
 assert.strictEqual(M.keycapFor(13), "del", "the known keycap mismatch must remain visible");
