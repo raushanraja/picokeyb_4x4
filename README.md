@@ -8,13 +8,14 @@
 QMK firmware for a hand-wired 16-key matrix on a Raspberry Pi Pico.
 
 All layer tables below are shown as viewed on the physical pad (top row
-first, left to right). They follow `LAYOUT_ortho_4x4` row-major order in
-`firmware/keyboards/pico_4x4/profile_switching.h`.
+first, left to right), with the printed `fn` key at bottom left. They
+follow the physical order in `firmware/keyboards/pico_4x4/via.json`,
+which transposes the electrical matrix used in the firmware.
 
 Legend:
 
 - `LCA(x)` = `Ctrl+Alt+x`
-- `M` = `M_TOGGLE`: toggle M1 ↔ M2 within the active OS profile
+- `M` = `M_TOGGLE`: tap the key labeled `M1` (row 3, col 1) to toggle M1 ↔ M2
 - `Fn` = momentary Fn layer (`MO(...)`)
 - `OS†` = `OS_TOGGLE`: switch Windows ↔ Linux; only fires while `Ctrl` is held
 - `Alt-Tab*` = `ALT_TAB_MODE`: persistent Alt-Tab mode (see notes)
@@ -29,16 +30,16 @@ and Linux M2 all share this arrangement; only the Fn target differs
 
 | Row | Col 1 | Col 2 | Col 3 | Col 4 |
 | --- | --- | --- | --- | --- |
-| 1 | `Ctrl+Alt+1` | `Ctrl+Alt+5` | `M` | `Fn` |
-| 2 | `Ctrl+Alt+2` | `Ctrl+Alt+6` | `Left` | `Ctrl` |
-| 3 | `Ctrl+Alt+3` | `Up` | `Down` | `Esc` |
-| 4 | `Ctrl+Alt+4` | `Ctrl+Alt+7` | `Right` | `Enter` |
+| 1 | `Ctrl+Alt+1` | `Ctrl+Alt+2` | `Ctrl+Alt+3` | `Ctrl+Alt+4` |
+| 2 | `Ctrl+Alt+5` | `Ctrl+Alt+6` | `Up` | `Ctrl+Alt+7` |
+| 3 | `M` | `Left` | `Down` | `Right` |
+| 4 | `Fn` | `Ctrl` | `Esc` | `Enter` |
 
 Notes:
 
 - There is no `Backspace` on the base layer. `Backspace` lives on
-  Windows M1 + Fn at row 4, col 2.
-- `Ctrl+Alt+7` is at row 4, col 2 (not row 3, col 2, which is `Down`).
+  Windows M1 + Fn at row 2, col 4.
+- The key labeled `del` (row 2, col 4) sends `Ctrl+Alt+7`.
 
 ## Profiles and Layers
 
@@ -46,7 +47,7 @@ Notes:
 - `M` toggles M1 ↔ M2 within the active OS profile.
 - Hold `Fn` for the momentary Fn layer.
 - To switch OS, hold `Fn`, hold `Ctrl`, then tap the `OS†` key
-  (row 1, col 3 on any Fn layer). This preserves the current M1/M2 state.
+  (row 3, col 1 on any Fn layer). This preserves the current M1/M2 state.
 - The OS selection is stored in EEPROM and survives unplugging and
   rebooting. The M1/M2 selection resets to M1 on boot.
 
@@ -63,54 +64,54 @@ Notes:
 
 | Row | Col 1 | Col 2 | Col 3 | Col 4 |
 | --- | --- | --- | --- | --- |
-| 1 | `Alt+Tab` | `Win+E` | `M` | `Fn` |
-| 2 | `Win+Tab` | `Win+R` | `Win+Left` | `Ctrl` |
-| 3 | `Win+D` | `Win+Up` | `Win+Down` | `Esc` |
-| 4 | `Alt+F4` | `Win+L` | `Win+Right` | `Enter` |
+| 1 | `Alt+Tab` | `Win+Tab` | `Win+D` | `Alt+F4` |
+| 2 | `Win+E` | `Win+R` | `Win+Up` | `Win+L` |
+| 3 | `M` | `Win+Left` | `Win+Down` | `Win+Right` |
+| 4 | `Fn` | `Ctrl` | `Esc` | `Enter` |
 
 ### Windows M1 + Fn — Numbers, Mouse, and Navigation
 
 | Row | Col 1 | Col 2 | Col 3 | Col 4 |
 | --- | --- | --- | --- | --- |
-| 1 | `Alt-Tab*` | `5` | `OS†` | `—` |
-| 2 | `Win+D` | `6` | `Mouse Left` | `Ctrl` |
-| 3 | `Win+F` | `Mouse Up` | `Mouse Down` | `Mouse Btn1` |
-| 4 | `CAS‡` | `Backspace` | `Mouse Right` | `Mouse Btn2` |
+| 1 | `Alt-Tab*` | `Win+D` | `Win+F` | `CAS‡` |
+| 2 | `5` | `6` | `Mouse Up` | `Backspace` |
+| 3 | `OS†` | `Mouse Left` | `Mouse Down` | `Mouse Right` |
+| 4 | `—` | `Ctrl` | `Mouse Btn1` | `Mouse Btn2` |
 
 - `Alt-Tab*` (row 1, col 1): first press holds `Alt` and taps `Tab`.
   Further presses send `Tab` while `Alt` stays held. Pressing any other
   key releases `Alt` and exits the mode.
-- `Win+D` (row 2, col 1) and `Win+F` (row 3, col 1) are on the first
-  column, under the base `Ctrl+Alt+2` / `Ctrl+Alt+3` positions.
-- `CAS‡` (row 4, col 1) arms one-shot `Ctrl+Alt+Shift`. While armed,
-  tapping `1`–`6` sends that digit with `Ctrl+Alt+Shift`, then disarms.
+- `Win+D` and `Win+F` are on the keys labeled `2` and `3` in the top row.
+- `CAS‡` (the key labeled `4` at row 1, col 4) arms one-shot `Ctrl+Alt+Shift`.
+  While armed, tapping a key labeled `1`–`6` sends that digit with `Ctrl+Alt+Shift` and
+  disarms the mode. You can release `Fn` before tapping the digit.
   Tap `CAS‡` again to cancel before tapping a number. `7` is not part of
   this mode.
-- `Backspace` is at row 4, col 2 (the base `Ctrl+Alt+7` position).
+- `Backspace` is at row 2, col 4 (the base `Ctrl+Alt+7` position).
 - Mouse keys mirror the base arrows: `Left`/`Up`/`Down`/`Right` become
   `Mouse Left`/`Up`/`Down`/`Right`; base `Esc`/`Enter` become
   left/right mouse click.
-- `OS†` is at row 1, col 3 (the base `M` position) and requires `Ctrl`
+- `OS†` is at row 3, col 1 (the base `M` position) and requires `Ctrl`
   to be held.
 
 ### Windows M2 + Fn — Text Editing
 
 | Row | Col 1 | Col 2 | Col 3 | Col 4 |
 | --- | --- | --- | --- | --- |
-| 1 | `Ctrl+Z` | `Ctrl+V` | `OS†` | `—` |
-| 2 | `Ctrl+Y` | `Ctrl+A` | `Ctrl+Left` | `Ctrl` |
-| 3 | `Ctrl+X` | `Home` | `End` | `Esc` |
-| 4 | `CAS‡` | `Ctrl+Backspace` | `Ctrl+Right` | `Enter` |
+| 1 | `Ctrl+Z` | `Ctrl+Y` | `Ctrl+X` | `CAS‡` |
+| 2 | `Ctrl+V` | `Ctrl+A` | `Home` | `Ctrl+Backspace` |
+| 3 | `OS†` | `Ctrl+Left` | `End` | `Ctrl+Right` |
+| 4 | `—` | `Ctrl` | `Esc` | `Enter` |
 
-- Row 1–3 provide undo (`Ctrl+Z`), redo (`Ctrl+Y`), cut (`Ctrl+X`),
+- This layer provides undo (`Ctrl+Z`), redo (`Ctrl+Y`), cut (`Ctrl+X`),
   paste (`Ctrl+V`), select-all (`Ctrl+A`), `Home`/`End`, word-wise
   `Ctrl+Left`/`Ctrl+Right`, and word-wise delete (`Ctrl+Backspace`).
 - There is no `Ctrl+C` on this layer.
-- `OS†` (row 1, col 3) requires `Ctrl` to be held.
-- `CAS‡` (row 4, col 1) behaves as on Windows M1 + Fn: while armed,
-  `Z`/`Y`/`X`/`V`/`A` send `1`/`2`/`3`/`5`/`6` with
+- `OS†` (row 3, col 1) requires `Ctrl` to be held.
+- `CAS‡` (the key labeled `4` at row 1, col 4) arms the same modifier mode.
+  While holding `Fn`, the keys labeled `1`, `2`, `3`, `5`, and `6` send those digits with
   `Ctrl+Alt+Shift`, then disarm. Tap `CAS‡` again to cancel.
-- `—` (row 1, col 4) is transparent and keeps the Fn layer held.
+- `—` (row 4, col 1) is transparent and keeps the Fn layer held.
 
 ### Linux + Fn — Mouse Movement and Navigation
 
@@ -118,15 +119,14 @@ Mostly transparent; transparent keys fall through to the Linux base layer.
 
 | Row | Col 1 | Col 2 | Col 3 | Col 4 |
 | --- | --- | --- | --- | --- |
-| 1 | `—` | `—` | `OS†` | `—` |
-| 2 | `—` | `—` | `Mouse Left` | `Ctrl` |
-| 3 | `—` | `Mouse Up` | `Mouse Down` | `—` |
-| 4 | `—` | `—` | `Mouse Right` | `—` |
+| 1 | `—` | `—` | `—` | `—` |
+| 2 | `—` | `—` | `Mouse Up` | `—` |
+| 3 | `OS†` | `Mouse Left` | `Mouse Down` | `Mouse Right` |
+| 4 | `—` | `Ctrl` | `—` | `—` |
 
-- `OS†` (row 1, col 3) requires `Ctrl` to be held.
-- `Ctrl` (row 2, col 4) and the four mouse directions are the only
-  solid keys; everything else falls through to the base
-  `Ctrl+Alt+number` / arrow layout.
+- `OS†` (row 3, col 1) requires `Ctrl` to be held.
+- `Ctrl` (row 4, col 2), `OS†`, and the four mouse directions are
+  explicitly mapped. The other keys fall through to the base layout.
 
 ### VIA Layer Order
 
