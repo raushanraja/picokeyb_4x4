@@ -3,56 +3,56 @@
 <desc id="desc">1 sends Alt-Tab*; 2 sends Win+D; 3 sends Win+F; 4 sends CAS‡; 5 sends 5; 6 sends 6; ↑ sends Mouse Up; del sends Backspace; M1 sends OS†; ← sends Mouse Left; ↓ sends Mouse Down; → sends Mouse Right; fn sends —; ctrl sends Ctrl; X sends Mouse Btn1; □ sends Mouse Btn2. Hold fn and tap 4. Then tap 1–6 for Ctrl+Alt+Shift + digit.</desc>
 <rect x="1" y="1" width="638" height="478" fill="#e5eee9" stroke="#cbdcd1" stroke-width="2" rx="20" />
 <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#213b33">
-<text x="32" y="64" font-size="36" font-weight="700">Windows M1 + Fn</text>
-<text x="32" y="96" font-size="17">Numbers, mouse, and navigation</text>
-<path d="M32 112H608" stroke="#86a194" stroke-width="2" />
+<text x="32" y="64" font-size="36" font-weight="700" fill="#694696">Windows M1 + Fn</text>
+<text x="32" y="96" font-size="17" fill="#694696">Numbers, mouse, and navigation</text>
+<path d="M32 112H608" stroke="#694696" stroke-width="2" />
 <rect x="20" y="121" width="600" height="298" rx="19" fill="#9aab9e" /><rect x="20" y="117" width="600" height="298" rx="19" fill="#fff9ec" stroke="#c2cfc1" /><rect x="32" y="128" width="138" height="64" fill="#161d1e" stroke="#161d1e" rx="10" />
-<rect x="35" y="130" width="132" height="57" rx="8" fill="#2c3535" stroke="#465252" /><text x="44" y="150" font-family="Courier New, Courier, monospace" font-size="15" fill="#f4ce72">1</text>
+<rect x="35" y="130" width="132" height="57" rx="8" fill="#2c3535" stroke="#465252" /><text x="44" y="150" font-family="Courier New, Courier, monospace" font-size="15" fill="#d3acff">1</text>
 <text x="44" y="177" font-size="17" font-weight="700" fill="#f4f7ef">Alt-Tab*</text>
 <rect x="178" y="128" width="138" height="64" fill="#161d1e" stroke="#161d1e" rx="10" />
-<rect x="181" y="130" width="132" height="57" rx="8" fill="#2c3535" stroke="#465252" /><text x="190" y="150" font-family="Courier New, Courier, monospace" font-size="15" fill="#f4ce72">2</text>
+<rect x="181" y="130" width="132" height="57" rx="8" fill="#2c3535" stroke="#465252" /><text x="190" y="150" font-family="Courier New, Courier, monospace" font-size="15" fill="#d3acff">2</text>
 <text x="190" y="177" font-size="17" font-weight="700" fill="#f4f7ef">Win+D</text>
 <rect x="324" y="128" width="138" height="64" fill="#161d1e" stroke="#161d1e" rx="10" />
-<rect x="327" y="130" width="132" height="57" rx="8" fill="#2c3535" stroke="#465252" /><text x="336" y="150" font-family="Courier New, Courier, monospace" font-size="15" fill="#f4ce72">3</text>
+<rect x="327" y="130" width="132" height="57" rx="8" fill="#2c3535" stroke="#465252" /><text x="336" y="150" font-family="Courier New, Courier, monospace" font-size="15" fill="#d3acff">3</text>
 <text x="336" y="177" font-size="17" font-weight="700" fill="#f4f7ef">Win+F</text>
 <rect x="470" y="128" width="138" height="64" fill="#161d1e" stroke="#161d1e" rx="10" />
-<rect x="473" y="130" width="132" height="57" rx="8" fill="#2c3535" stroke="#465252" /><text x="482" y="150" font-family="Courier New, Courier, monospace" font-size="15" fill="#f4ce72">4</text>
+<rect x="473" y="130" width="132" height="57" rx="8" fill="#2c3535" stroke="#465252" /><text x="482" y="150" font-family="Courier New, Courier, monospace" font-size="15" fill="#d3acff">4</text>
 <text x="482" y="177" font-size="17" font-weight="700" fill="#f4f7ef">CAS‡</text>
 <rect x="32" y="200" width="138" height="64" fill="#161d1e" stroke="#161d1e" rx="10" />
-<rect x="35" y="202" width="132" height="57" rx="8" fill="#2c3535" stroke="#465252" /><text x="44" y="222" font-family="Courier New, Courier, monospace" font-size="15" fill="#f4ce72">5</text>
+<rect x="35" y="202" width="132" height="57" rx="8" fill="#2c3535" stroke="#465252" /><text x="44" y="222" font-family="Courier New, Courier, monospace" font-size="15" fill="#d3acff">5</text>
 <text x="44" y="249" font-size="17" font-weight="700" fill="#f4f7ef">5</text>
 <rect x="178" y="200" width="138" height="64" fill="#161d1e" stroke="#161d1e" rx="10" />
-<rect x="181" y="202" width="132" height="57" rx="8" fill="#2c3535" stroke="#465252" /><text x="190" y="222" font-family="Courier New, Courier, monospace" font-size="15" fill="#f4ce72">6</text>
+<rect x="181" y="202" width="132" height="57" rx="8" fill="#2c3535" stroke="#465252" /><text x="190" y="222" font-family="Courier New, Courier, monospace" font-size="15" fill="#d3acff">6</text>
 <text x="190" y="249" font-size="17" font-weight="700" fill="#f4f7ef">6</text>
 <rect x="324" y="200" width="138" height="64" fill="#161d1e" stroke="#161d1e" rx="10" />
-<rect x="327" y="202" width="132" height="57" rx="8" fill="#2c3535" stroke="#465252" /><text x="336" y="222" font-family="Courier New, Courier, monospace" font-size="15" fill="#f4ce72">↑</text>
+<rect x="327" y="202" width="132" height="57" rx="8" fill="#2c3535" stroke="#465252" /><text x="336" y="222" font-family="Courier New, Courier, monospace" font-size="15" fill="#d3acff">↑</text>
 <text x="336" y="249" font-size="17" font-weight="700" fill="#f4f7ef">Mouse Up</text>
 <rect x="470" y="200" width="138" height="64" fill="#161d1e" stroke="#161d1e" rx="10" />
-<rect x="473" y="202" width="132" height="57" rx="8" fill="#2c3535" stroke="#465252" /><text x="482" y="222" font-family="Courier New, Courier, monospace" font-size="15" fill="#f4ce72">del</text>
+<rect x="473" y="202" width="132" height="57" rx="8" fill="#2c3535" stroke="#465252" /><text x="482" y="222" font-family="Courier New, Courier, monospace" font-size="15" fill="#d3acff">del</text>
 <text x="482" y="249" font-size="17" font-weight="700" fill="#f4f7ef">Backspace</text>
 <rect x="32" y="272" width="138" height="64" fill="#161d1e" stroke="#161d1e" rx="10" />
-<rect x="35" y="274" width="132" height="57" rx="8" fill="#2c3535" stroke="#465252" /><text x="44" y="294" font-family="Courier New, Courier, monospace" font-size="15" fill="#f4ce72">M1</text>
+<rect x="35" y="274" width="132" height="57" rx="8" fill="#2c3535" stroke="#465252" /><text x="44" y="294" font-family="Courier New, Courier, monospace" font-size="15" fill="#d3acff">M1</text>
 <text x="44" y="321" font-size="17" font-weight="700" fill="#f4f7ef">OS†</text>
 <rect x="178" y="272" width="138" height="64" fill="#161d1e" stroke="#161d1e" rx="10" />
-<rect x="181" y="274" width="132" height="57" rx="8" fill="#2c3535" stroke="#465252" /><text x="190" y="294" font-family="Courier New, Courier, monospace" font-size="15" fill="#f4ce72">←</text>
+<rect x="181" y="274" width="132" height="57" rx="8" fill="#2c3535" stroke="#465252" /><text x="190" y="294" font-family="Courier New, Courier, monospace" font-size="15" fill="#d3acff">←</text>
 <text x="190" y="321" font-size="17" font-weight="700" fill="#f4f7ef">Mouse Left</text>
 <rect x="324" y="272" width="138" height="64" fill="#161d1e" stroke="#161d1e" rx="10" />
-<rect x="327" y="274" width="132" height="57" rx="8" fill="#2c3535" stroke="#465252" /><text x="336" y="294" font-family="Courier New, Courier, monospace" font-size="15" fill="#f4ce72">↓</text>
+<rect x="327" y="274" width="132" height="57" rx="8" fill="#2c3535" stroke="#465252" /><text x="336" y="294" font-family="Courier New, Courier, monospace" font-size="15" fill="#d3acff">↓</text>
 <text x="336" y="321" font-size="17" font-weight="700" fill="#f4f7ef">Mouse Down</text>
 <rect x="470" y="272" width="138" height="64" fill="#161d1e" stroke="#161d1e" rx="10" />
-<rect x="473" y="274" width="132" height="57" rx="8" fill="#2c3535" stroke="#465252" /><text x="482" y="294" font-family="Courier New, Courier, monospace" font-size="15" fill="#f4ce72">→</text>
+<rect x="473" y="274" width="132" height="57" rx="8" fill="#2c3535" stroke="#465252" /><text x="482" y="294" font-family="Courier New, Courier, monospace" font-size="15" fill="#d3acff">→</text>
 <text x="482" y="321" font-size="17" font-weight="700" fill="#f4f7ef">Mouse Right</text>
 <rect x="32" y="344" width="138" height="64" fill="#161d1e" stroke="#161d1e" rx="10" />
-<rect x="35" y="346" width="132" height="57" rx="8" fill="#2c3535" stroke="#465252" /><text x="44" y="366" font-family="Courier New, Courier, monospace" font-size="15" fill="#f4ce72">fn</text>
-<text x="44" y="393" font-size="17" font-weight="700" fill="#f4f7ef">—</text>
+<rect x="35" y="346" width="132" height="57" rx="8" fill="#2c3535" stroke="#d3acff" stroke-width="3" /><text x="44" y="366" font-family="Courier New, Courier, monospace" font-size="15" fill="#d3acff">fn</text>
+<text x="44" y="393" font-size="17" font-weight="700" fill="#d3acff">Hold for Fn</text>
 <rect x="178" y="344" width="138" height="64" fill="#161d1e" stroke="#161d1e" rx="10" />
-<rect x="181" y="346" width="132" height="57" rx="8" fill="#2c3535" stroke="#465252" /><text x="190" y="366" font-family="Courier New, Courier, monospace" font-size="15" fill="#f4ce72">ctrl</text>
+<rect x="181" y="346" width="132" height="57" rx="8" fill="#2c3535" stroke="#465252" /><text x="190" y="366" font-family="Courier New, Courier, monospace" font-size="15" fill="#d3acff">ctrl</text>
 <text x="190" y="393" font-size="17" font-weight="700" fill="#f4f7ef">Ctrl</text>
 <rect x="324" y="344" width="138" height="64" fill="#161d1e" stroke="#161d1e" rx="10" />
-<rect x="327" y="346" width="132" height="57" rx="8" fill="#2c3535" stroke="#465252" /><text x="336" y="366" font-family="Courier New, Courier, monospace" font-size="15" fill="#f4ce72">X</text>
+<rect x="327" y="346" width="132" height="57" rx="8" fill="#2c3535" stroke="#465252" /><text x="336" y="366" font-family="Courier New, Courier, monospace" font-size="15" fill="#d3acff">X</text>
 <text x="336" y="393" font-size="17" font-weight="700" fill="#f4f7ef">Mouse Btn1</text>
 <rect x="470" y="344" width="138" height="64" fill="#161d1e" stroke="#161d1e" rx="10" />
-<rect x="473" y="346" width="132" height="57" rx="8" fill="#2c3535" stroke="#465252" /><text x="482" y="366" font-family="Courier New, Courier, monospace" font-size="15" fill="#f4ce72">□</text>
+<rect x="473" y="346" width="132" height="57" rx="8" fill="#2c3535" stroke="#465252" /><text x="482" y="366" font-family="Courier New, Courier, monospace" font-size="15" fill="#d3acff">□</text>
 <text x="482" y="393" font-size="17" font-weight="700" fill="#f4f7ef">Mouse Btn2</text>
 <text x="32" y="448" font-size="16">Hold fn and tap 4. Then tap 1–6 for Ctrl+Alt+Shift + digit.</text>
 </g>
